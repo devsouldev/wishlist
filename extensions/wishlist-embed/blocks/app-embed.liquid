@@ -1,0 +1,46 @@
+{% comment %} Wishlist App Embed Block — sitewide injection {% endcomment %}
+
+<div
+  id="wl-root"
+  data-shop="{{ shop.permanent_domain }}"
+  data-card-selector="{{ block.settings.product_card_selector | escape }}"
+></div>
+
+
+{% schema %}
+{
+  "name": "Wishlist",
+  "target": "body",
+  "javascript": "wishlist.js",
+  "stylesheet": "wishlist.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "product_card_selector",
+      "label": "Product card CSS selector",
+      "default": ".card-wrapper",
+      "info": "The CSS class wrapping each product card in your theme. Dawn uses .card-wrapper"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "filled", "label": "Filled" },
+        { "value": "outline", "label": "Outline" }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon style",
+      "options": [
+        { "value": "heart", "label": "Heart" },
+        { "value": "bookmark", "label": "Bookmark" }
+      ],
+      "default": "heart"
+    }
+  ]
+}
+{% endschema %}
