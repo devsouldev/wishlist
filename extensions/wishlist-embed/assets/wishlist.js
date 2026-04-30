@@ -576,6 +576,9 @@
     const product = Wishlist.getAll().find(p => p.id === atcBtn.dataset.id);
     if (!product) return;
 
+    console.log('[Wishlist] Adding to cart:', product);
+    console.log('[Wishlist] Cart add payload:', Number(product.variantId));
+
     try {
       const res = await fetch('/cart/add.js', {
         method:  'POST',
