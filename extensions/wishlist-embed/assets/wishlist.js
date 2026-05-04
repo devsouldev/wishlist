@@ -112,11 +112,11 @@
       // Phase 2: Collapse animation (smoothly reduce space)
       setTimeout(() => {
         // Remove the exit animation class
-        toast.classList.remove('wl-toast--hiding');
+        // toast.classList.remove('wl-toast--hiding');
         toast.style.animation = 'none';
         
         // Force reflow to ensure clean state
-        toast.offsetHeight;
+        // toast.offsetHeight;
         
         // Add collapsing class for smooth space reduction
         toast.classList.add('wl-toast--collapsing');
@@ -126,7 +126,7 @@
           if (toast.parentNode) {
             toast.remove();
           }
-        }, 340);
+        }, 300);
       }, 280); // Slightly before animation ends for smoothness
     }
 

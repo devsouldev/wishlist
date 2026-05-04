@@ -624,7 +624,7 @@
   margin-top: 0;
   margin-bottom: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease, opacity 0.1s ease, padding 0.3s ease, margin 0.3s ease;
+  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, margin 0.3s ease;
   pointer-events: none;
 }
 
