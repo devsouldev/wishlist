@@ -8,6 +8,139 @@
   const STORAGE_KEY = 'wl__' + SHOP;
   const SCHEMA_VER  = 1;
 
+  // ─── Color settings injection ─────────────────────────────────────────────
+
+  function injectColorSettings() {
+    if (!ROOT) return;
+    
+    const colors = {
+      buttonColor: ROOT.dataset.buttonColor || '#111111',
+      buttonHoverColor: ROOT.dataset.buttonHoverColor || '#333333',
+      buttonTextColor: ROOT.dataset.buttonTextColor || '#ffffff',
+      drawerButtonColor: ROOT.dataset.drawerButtonColor || '#111111',
+      drawerButtonTextColor: ROOT.dataset.drawerButtonTextColor || '#ffffff',
+      drawerToolbarColor: ROOT.dataset.drawerToolbarColor || '#f9fafb',
+      drawerToolbarTextColor: ROOT.dataset.drawerToolbarTextColor || '#111111',
+      floatingButtonColor: ROOT.dataset.floatingButtonColor || '#111111',
+      floatingButtonTextColor: ROOT.dataset.floatingButtonTextColor || '#ffffff',
+      floatingButtonHoverColor: ROOT.dataset.floatingButtonHoverColor || '#222222',
+      productCardButtonColor: ROOT.dataset.productCardButtonColor || 'rgba(255, 255, 255, 0.92)',
+      productCardButtonTextColor: ROOT.dataset.productCardButtonTextColor || '#111111',
+      productCardButtonActiveColor: ROOT.dataset.productCardButtonActiveColor || '#fff0f0',
+      productCardButtonActiveTextColor: ROOT.dataset.productCardButtonActiveTextColor || '#e53e3e'
+    };
+
+    const cssRule = `
+      :root {
+        --wl-button-color: ${colors.buttonColor};
+        --wl-button-hover-color: ${colors.buttonHoverColor};
+        --wl-button-text-color: ${colors.buttonTextColor};
+        --wl-drawer-button-color: ${colors.drawerButtonColor};
+        --wl-drawer-button-text-color: ${colors.drawerButtonTextColor};
+        --wl-drawer-toolbar-color: ${colors.drawerToolbarColor};
+        --wl-drawer-toolbar-text-color: ${colors.drawerToolbarTextColor};
+        --wl-floating-button-color: ${colors.floatingButtonColor};
+        --wl-floating-button-text-color: ${colors.floatingButtonTextColor};
+        --wl-floating-button-hover-color: ${colors.floatingButtonHoverColor};
+        --wl-product-card-button-color: ${colors.productCardButtonColor};
+        --wl-product-card-button-text-color: ${colors.productCardButtonTextColor};
+        --wl-product-card-button-active-color: ${colors.productCardButtonActiveColor};
+        --wl-product-card-button-active-text-color: ${colors.productCardButtonActiveTextColor};
+      }
+    `;
+
+    const style = document.createElement('style');
+    style.textContent = cssRule;
+    document.head.appendChild(style);
+  }
+
+  // ─── Toast notification settings ──────────────────────────────────────────
+
+  let _toastEnabled = true;
+  let _toastPosition = 'bottom-right';
+
+  function initToastSettings() {
+    if (!ROOT) return;
+    _toastEnabled = ROOT.dataset.toastEnabled !== 'false';
+    _toastPosition = ROOT.dataset.toastPosition || 'bottom-right';
+  }
+
+  // ─── Toast notification system ────────────────────────────────────────────
+
+  let _toastContainer = null;
+
+  function getToastContainer() {
+    if (!_toastContainer) {
+      _toastContainer = document.createElement('div');
+      _toastContainer.id = 'wl-toast-container';
+      _toastContainer.className = `wl-toast-container wl-toast-container--${_toastPosition}`;
+      document.body.appendChild(_toastContainer);
+    }
+    return _toastContainer;
+  }
+
+  function showToast(message, type = 'success') {
+    if (!_toastEnabled) return;
+
+    const container = getToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `wl-toast wl-toast--${type}`;
+    
+    const icon = type === 'success' 
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+      : type === 'error'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
+
+    toast.innerHTML = `
+      <div class="wl-toast-icon">${icon}</div>
+      <div class="wl-toast-message">${message}</div>
+      <button class="wl-toast-close" aria-label="Close notification">✕</button>
+    `;
+
+    container.appendChild(toast);
+
+    // Function to smoothly remove toast
+    function removeToastSmoothly() {
+      // Prevent double removal
+      if (toast.dataset.removing) return;
+      toast.dataset.removing = 'true';
+      
+      // Phase 1: Exit animation (fade out + slide up)
+      toast.classList.add('wl-toast--hiding');
+      
+      // Phase 2: Collapse animation (smoothly reduce space)
+      setTimeout(() => {
+        // Remove the exit animation class
+        toast.classList.remove('wl-toast--hiding');
+        toast.style.animation = 'none';
+        
+        // Force reflow to ensure clean state
+        toast.offsetHeight;
+        
+        // Add collapsing class for smooth space reduction
+        toast.classList.add('wl-toast--collapsing');
+        
+        // Remove from DOM after collapse animation completes
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.remove();
+          }
+        }, 340);
+      }, 280); // Slightly before animation ends for smoothness
+    }
+
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+      removeToastSmoothly();
+    }, 3000);
+
+    // Close button handler
+    toast.querySelector('.wl-toast-close').addEventListener('click', () => {
+      removeToastSmoothly();
+    });
+  }
+
   // ─── Storage helpers (safe — works in incognito / private mode) ───────────
 
   function storageGet() {
@@ -112,6 +245,7 @@
       _state.items.unshift(product);
       save();
       emit('add', { product });
+      showToast(`"${product.title}" added to wishlist`, 'success');
       return product;
     },
 
@@ -121,6 +255,7 @@
       const [product] = _state.items.splice(idx, 1);
       save();
       emit('remove', { product });
+      showToast(`"${product.title}" removed from wishlist`, 'info');
     },
 
     async toggle(handle) {
@@ -606,6 +741,8 @@
   // ─── Boot ─────────────────────────────────────────────────────────────────
 
   function boot() {
+    initToastSettings();
+    injectColorSettings();
     createBadge();
     createPopup();
     updateBadge();

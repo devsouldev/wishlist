@@ -15,11 +15,11 @@
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 0, 0, 0.15);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--wl-product-card-button-color);
   backdrop-filter: blur(4px);
   cursor: pointer;
 
-  color: #111;
+  color: var(--wl-product-card-button-text-color);
   transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
@@ -28,6 +28,10 @@
   height: 18px;
   pointer-events: none;
   display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 /* Hover */
@@ -38,9 +42,9 @@
 
 /* Active / in wishlist */
 .wl-btn--active {
-  color: #e53e3e;
-  border-color: #e53e3e;
-  background: #fff0f0;
+  color: var(--wl-product-card-button-active-text-color);
+  border-color: var(--wl-product-card-button-active-text-color);
+  background: var(--wl-product-card-button-active-color);
 }
 
 .wl-btn--active:hover {
@@ -75,14 +79,14 @@
   height: 52px;
   border-radius: 50%;
   border: none;
-  background: #111;
-  color: #fff;
+  background: var(--wl-floating-button-color);
+  color: var(--wl-floating-button-text-color);
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0,0,0,0.18);
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.wl-trigger:hover { transform: scale(1.08); background: #222; }
+.wl-trigger:hover { transform: scale(1.08); background: var(--wl-floating-button-hover-color); }
 .wl-trigger:focus-visible { outline: 2px solid #4a90e2; outline-offset: 2px; }
 
 .wl-trigger svg {
@@ -92,6 +96,26 @@
 }
 
 /* ── Count badge ───────────────────────────────────────────────────────── */
+
+/* ── Root CSS variables ────────────────────────────────────────────────────── */
+
+:root {
+  --wl-button-color: #111;
+  --wl-button-hover-color: #333;
+  --wl-button-text-color: #fff;
+  --wl-drawer-button-color: #111;
+  --wl-drawer-button-text-color: #fff;
+  --wl-drawer-toolbar-color: #f9fafb;
+  --wl-drawer-toolbar-text-color: #111;
+  --wl-floating-button-color: #111;
+  --wl-floating-button-text-color: #fff;
+  --wl-floating-button-hover-color: #222;
+  --wl-product-card-button-color: rgba(255, 255, 255, 0.92);
+  --wl-product-card-button-text-color: #111;
+  --wl-product-card-button-active-color: #fff0f0;
+  --wl-product-card-button-active-text-color: #e53e3e;
+  --wl-accent-color: #e53e3e;
+}
 
 .wl-count {
   position: absolute;
@@ -287,13 +311,13 @@
   font-weight: 500;
   border-radius: 6px;
   border: none;
-  background: #111;
-  color: #fff;
+  background: var(--wl-drawer-button-color);
+  color: var(--wl-drawer-button-text-color);
   cursor: pointer;
   transition: background 0.15s;
 }
 
-.wl-action-atc:hover    { background: #333; }
+.wl-action-atc:hover    { background: var(--wl-button-hover-color); }
 .wl-action-atc:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .wl-action-remove {
@@ -333,15 +357,15 @@
   display: inline-block;
   padding: 8px 20px;
   border-radius: 8px;
-  background: #111;
-  color: #fff;
+  background: var(--wl-button-color);
+  color: var(--wl-button-text-color);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   transition: background 0.15s;
 }
 
-.wl-empty-cta:hover { background: #333; }
+.wl-empty-cta:hover { background: var(--wl-button-hover-color); }
 
 /* ── Toolbar ───────────────────────────────────────────────────────────── */
 
@@ -362,8 +386,8 @@
   font-size: 12px;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
-  background: #f9fafb;
-  color: #111;
+  background: var(--wl-drawer-toolbar-color);
+  color: var(--wl-drawer-toolbar-text-color);
   cursor: pointer;
   outline: none;
 }
@@ -383,7 +407,7 @@
   height: 30px;
   border-radius: 6px;
   border: 1px solid #e5e7eb;
-  background: #f9fafb;
+  background: var(--wl-drawer-toolbar-color);
   color: #6b7280;
   cursor: pointer;
   display: flex;
@@ -395,9 +419,9 @@
 .wl-layout-btn:hover { background: #f3f4f6; color: #111; }
 
 .wl-layout-btn--active {
-  background: #111;
-  color: #fff;
-  border-color: #111;
+  background: var(--wl-drawer-button-color);
+  color: var(--wl-drawer-button-text-color);
+  border-color: var(--wl-drawer-button-color);
 }
 
 /* ── Grid layout (default) ─────────────────────────────────────────────── */
@@ -435,4 +459,218 @@
   width: 80px;
   height: 80px;
   flex-shrink: 0;
+}
+
+/* ── Toast Notifications ─────────────────────────────────────────────────── */
+
+.wl-toast-container {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+  max-width: 400px;
+}
+
+/* Position variants */
+.wl-toast-container--top-right {
+  top: 20px;
+  right: 20px;
+  align-items: flex-end;
+}
+
+.wl-toast-container--top-left {
+  top: 20px;
+  left: 20px;
+  align-items: flex-start;
+}
+
+.wl-toast-container--top-center {
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+.wl-toast-container--bottom-right {
+  bottom: 80px;
+  right: 20px;
+  align-items: flex-end;
+}
+
+.wl-toast-container--bottom-left {
+  bottom: 80px;
+  left: 20px;
+  align-items: flex-start;
+}
+
+.wl-toast-container--bottom-center {
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+.wl-toast {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1);
+  min-width: 280px;
+  max-width: 400px;
+  animation: wl-toast-slide-in 0.3s ease-out;
+  border-left: 4px solid;
+  will-change: transform, opacity;
+}
+
+.wl-toast--success {
+  border-left-color: #10b981;
+}
+
+.wl-toast--info {
+  border-left-color: #3b82f6;
+}
+
+.wl-toast--error {
+  border-left-color: #ef4444;
+}
+
+.wl-toast--warning {
+  border-left-color: #f59e0b;
+}
+
+.wl-toast-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wl-toast-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.wl-toast--success .wl-toast-icon {
+  color: #10b981;
+}
+
+.wl-toast--info .wl-toast-icon {
+  color: #3b82f6;
+}
+
+.wl-toast--error .wl-toast-icon {
+  color: #ef4444;
+}
+
+.wl-toast--warning .wl-toast-icon {
+  color: #f59e0b;
+}
+
+.wl-toast-message {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #111827;
+  font-weight: 500;
+}
+
+.wl-toast-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+  font-size: 16px;
+  padding: 0;
+}
+
+.wl-toast-close:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.wl-toast-close:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Exit animation */
+.wl-toast--hiding {
+  animation: wl-toast-slide-out 0.3s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Collapsing state - smoothly reduce space */
+.wl-toast--collapsing {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.1s ease, padding 0.3s ease, margin 0.3s ease;
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes wl-toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wl-toast-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .wl-toast-container {
+    left: 16px !important;
+    right: 16px !important;
+    max-width: none;
+    transform: none !important;
+  }
+
+  .wl-toast-container--top-right,
+  .wl-toast-container--top-left,
+  .wl-toast-container--bottom-right,
+  .wl-toast-container--bottom-left {
+    align-items: stretch;
+  }
+
+  .wl-toast {
+    min-width: auto;
+    max-width: none;
+  }
 }
