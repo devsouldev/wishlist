@@ -1,6 +1,6 @@
 # Alpha Wishlist - Complete Project Export
 
-**Export Date:** April 30, 2026  
+**Export Date:** February 6, 2026  
 **Project:** alpha-wishlist (Shopify App)  
 **Author:** Dell  
 **Repository:** e:\DevSoul Solutions\00-GitHub\alpha-wishlist
@@ -16,6 +16,8 @@
 5. [Extension Files](#extension-files)
 6. [Database Schema](#database-schema)
 7. [Key Dependencies](#key-dependencies)
+8. [Development & Deployment](#development--deployment)
+9. [AI/IDE Reference Guide](#aiide-reference-guide)
 
 ---
 
@@ -32,13 +34,14 @@
 
 ### Tech Stack
 
-- **Frontend Framework**: React Router v7.12.0
+- **Frontend Framework**: React Router v7.12.0 (JavaScript/JSX only - NO TypeScript)
 - **Backend**: Node.js with Shopify App Bridge React
-- **Database**: Prisma (SQLite by default)
+- **Database**: Prisma ORM with SQLite (development)
 - **Package Manager**: npm
-- **Build Tool**: Vite
-- **Templating**: Liquid (for theme blocks)
-- **Styling**: CSS modules + vanilla CSS
+- **Build Tool**: Vite v6.3.6
+- **Templating**: Liquid (for theme extensions)
+- **Styling**: Vanilla CSS with CSS custom properties
+- **UI Components**: Polaris Web Components (s- prefixed components)
 
 ### Access Scopes (shopify.app.toml)
 
@@ -63,57 +66,65 @@ alpha-wishlist/
 ├── .shopify/                         # Shopify CLI config
 ├── .react-router/                    # React Router generated files
 ├── app/
-│   ├── db.server.js                  # Database connection
+│   ├── db.server.js                  # Prisma client initialization
 │   ├── entry.server.jsx              # Server entry point
-│   ├── root.jsx                      # Root layout component
-│   ├── routes.js                     # Route configuration
-│   ├── shopify.server.js             # Shopify app initialization
+│   ├── root.jsx                      # Root HTML layout component
+│   ├── routes.js                     # Flat file-based routing config
+│   ├── shopify.server.js             # Shopify app initialization & auth
 │   └── routes/
-│       ├── app._index.jsx            # Admin home page
-│       ├── app.additional.jsx        # Additional page
-│       ├── app.jsx                   # App layout wrapper
+│       ├── app._index.jsx            # Admin dashboard (product/metaobject demos)
+│       ├── app.additional.jsx        # Additional admin page
+│       ├── app.jsx                   # App layout with navigation
 │       ├── auth.$.jsx                # Catch-all auth route
-│       ├── webhooks.app.scopes_update.jsx   # Scopes update webhook
-│       ├── webhooks.app.uninstalled.jsx     # App uninstall webhook
+│       ├── webhooks.app.scopes_update.jsx   # Scopes update webhook handler
+│       ├── webhooks.app.uninstalled.jsx     # App uninstall webhook handler
 │       ├── auth.login/
-│       │   ├── error.server.jsx      # Login error handling
-│       │   └── route.jsx             # Login route
+│       │   ├── error.server.jsx      # Login error server utilities
+│       │   └── route.jsx             # Login page for shop domain
 │       └── _index/
-│           ├── route.jsx             # Home route
+│           ├── route.jsx             # Public home route
 │           └── styles.module.css     # Home page styles
 ├── extensions/
-│   └── wishlist-embed/               # Theme embed extension
+│   └── wishlist-embed/               # Theme embed extension (Theme App Extension)
 │       ├── assets/
-│       │   ├── wishlist.js           # Main wishlist engine (620 lines)
-│       │   └── wishlist.css          # Wishlist styles
+│       │   ├── wishlist.js           # Main wishlist engine (760 lines, IIFE)
+│       │   └── wishlist.css          # Wishlist styles (676 lines)
 │       ├── blocks/
-│       │   └── app-embed.liquid      # Liquid block definition
+│       │   └── app-embed.liquid      # Liquid block definition (201 lines)
 │       ├── locales/
 │       │   └── en.default.json       # i18n strings
 │       ├── snippets/
-│       │   └── stars.liquid          # Star rating snippet
-│       └── shopify.extension.toml    # Extension config
+│       │   └── stars.liquid          # Star rating component
+│       └── shopify.extension.toml    # Extension configuration
 ├── prisma/
 │   ├── schema.prisma                 # Prisma data model
 │   └── migrations/
 │       └── 20240530213853_create_session_table/
 │           └── migration.sql         # Session table migration
-├── public/                           # Static assets
+├── public/                           # Static assets (favicon.ico)
+├── prisma/
+│   ├── dev.sqlite                    # SQLite database (development)
+│   ├── schema.prisma                 # Prisma data model
+│   └── migrations/
+│       └── 20240530213853_create_session_table/
+│           └── migration.sql         # Session table migration
 ├── CHANGELOG.md                      # Version history
-├── Dockerfile                        # Docker configuration
-├── package.json                      # npm dependencies
+├── Dockerfile                        # Docker container config
+├── package.json                      # npm dependencies & scripts
 ├── package-lock.json                 # Dependency lock file
 ├── README.md                         # Project documentation
 ├── shopify.app.toml                  # Shopify app configuration
 ├── shopify.web.toml                  # Web server configuration
-├── tsconfig.json                     # TypeScript config
-├── vite.config.js                    # Vite build config
-├── .eslintrc.cjs                     # ESLint configuration
+├── vite.config.js                    # Vite build configuration
+├── .eslintrc.cjs                     # ESLint configuration (JavaScript only)
 ├── .graphqlrc.js                     # GraphQL configuration
 ├── .mcp.json                         # MCP server config (Shopify Dev)
-├── .editorconfig                     # Editor formatting
+├── .editorconfig                     # Editor formatting rules
 ├── .npmrc                            # npm configuration
-└── .gitignore                        # Git ignore rules
+├── .prettierignore                   # Prettier ignore patterns
+├── .dockerignore                     # Docker ignore rules
+├── .gitignore                        # Git ignore rules
+└── PROJECT_EXPORT.md                 # This file - project reference
 ```
 
 ---
@@ -141,8 +152,7 @@ alpha-wishlist/
     "shopify": "shopify",
     "prisma": "prisma",
     "graphql-codegen": "graphql-codegen",
-    "vite": "vite",
-    "typecheck": "react-router typegen && tsc --noEmit"
+    "vite": "vite"
   },
   "type": "module",
   "engines": {
@@ -166,22 +176,17 @@ alpha-wishlist/
   },
   "devDependencies": {
     "@shopify/api-codegen-preset": "^1.2.0",
-    "@shopify/polaris-types": "1.0.1",
     "@types/eslint": "^9.6.1",
     "@types/node": "^22.18.8",
     "@types/react": "^18.3.25",
     "@types/react-dom": "^18.3.7",
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.1",
-    "eslint-import-resolver-typescript": "^3.10.1",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^4.6.2",
     "graphql-config": "^5.1.1",
     "prettier": "^3.6.2",
-    "typescript": "^5.9.3",
     "vite": "^6.3.6"
   },
   "workspaces": ["extensions/*"],
@@ -260,34 +265,6 @@ predev = "npm exec prisma generate"
 dev = "npm exec prisma migrate deploy && npm exec react-router dev"
 ```
 
-### tsconfig.json
-
-```json
-{
-  "include": ["env.d.ts", "**/*.ts", "**/*.tsx", ".react-router/types/**/*"],
-  "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "strict": true,
-    "skipLibCheck": true,
-    "isolatedModules": true,
-    "allowSyntheticDefaultImports": true,
-    "removeComments": false,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true,
-    "allowJs": true,
-    "resolveJsonModule": true,
-    "jsx": "react-jsx",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "target": "ES2022",
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
-    "types": ["@react-router/node", "vite/client", "@shopify/polaris-types"],
-    "rootDirs": [".", "./.react-router/types"]
-  }
-}
-```
-
 ### vite.config.js
 
 ```javascript
@@ -348,6 +325,8 @@ export default defineConfig({
 });
 ```
 
+**Note**: TypeScript has been completely removed from this project. All files use .js/.jsx extensions only. No tsconfig.json exists.
+
 ---
 
 ## 📄 Core Application Files
@@ -381,30 +360,49 @@ export default function App() {
 }
 ```
 
-### app/routes/app._index.jsx (Summary)
+### app/routes/app._index.jsx (22 lines)
 
 - **Purpose**: Admin app dashboard/home page
 - **Key Features**:
-  - GraphQL mutations to create sample products
-  - Creates product variants with pricing
-  - Creates metaobjects for demo purposes
-  - Uses App Bridge for toast notifications
-  - Fetcher pattern for async product generation
-- **Key Dependencies**: @shopify/app-bridge-react, react-router
+  - **Simple Message**: "Start adding your settings"
+  - **Authentication**: Loader with `authenticate.admin(request)`
+  - **Polaris Web Components**: Uses s-page, s-section, s-paragraph
+- **Server Methods**:
+  - `loader`: Authenticates admin request, returns null
+- **Structure**: Clean placeholder ready for custom wishlist settings UI
+
+### app/routes/app.additional.jsx (11 lines)
+
+- **Purpose**: Additional admin page
+- **Key Features**:
+  - **Simple Message**: "Start adding your settings"
+  - **Authentication**: Inherited from parent app.jsx layout
+  - **Polaris Web Components**: Uses s-page, s-section, s-paragraph
+- **Structure**: Clean placeholder ready for additional features
 
 ### app/shopify.server.js
 
-- **Purpose**: Initializes Shopify app configuration
-- **Handles**: 
-  - App authentication
-  - Session management via Prisma
-  - Admin GraphQL API setup
-  - Webhook handling
+- **Purpose**: Initializes Shopify app configuration and authentication
+- **Key Exports**:
+  - `shopify`: Main app instance with configuration
+  - `authenticate`: Authentication helpers for admin/webhook requests
+  - `unauthenticated`: Unauthenticated API access
+  - `login`: Login flow handler
+  - `registerWebhooks`: Webhook registration utility
+  - `sessionStorage`: Prisma-based session storage
+- **Configuration**:
+  - API Version: October25 (2025-10)
+  - Distribution: AppStore
+  - Session Storage: Prisma with SQLite
+  - Future Flags: expiringOfflineAccessTokens enabled
 
 ### app/db.server.js
 
-- **Purpose**: Prisma client initialization
-- **Usage**: Database operations throughout the app
+- **Purpose**: Prisma client initialization with singleton pattern
+- **Implementation**: 
+  - Uses global.prismaGlobal in development to prevent multiple instances
+  - Exports configured PrismaClient instance
+  - Used throughout the app for database operations
 
 ---
 
@@ -417,6 +415,8 @@ name = "wishlist-embed"
 type = "theme"
 uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
 ```
+
+**Extension Type**: Theme App Extension (injected into storefront themes)
 
 ### extensions/wishlist-embed/blocks/app-embed.liquid
 
@@ -469,12 +469,18 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
 ```
 
 **Key Features**:
-- Injects into page body (sitewide)
+- Injects into page body (sitewide availability)
 - Configurable product card selector (default: `.card-wrapper` for Dawn theme)
-- Button and icon styling options
-- Loads wishlist.js and wishlist.css
+- Button and icon styling options (heart/bookmark, filled/outline)
+- **Toast Notifications**: Configurable enable/disable and 6 position options
+- **Extensive Color Customization**: 13 color settings for different UI elements
+  - Product card button colors (normal, active, text)
+  - Floating button colors (normal, hover, text)
+  - Drawer UI colors (buttons, toolbar, text)
+  - General button colors (normal, hover, text)
+- Loads wishlist.js and wishlist.css assets
 
-### extensions/wishlist-embed/assets/wishlist.js (620 lines)
+### extensions/wishlist-embed/assets/wishlist.js (760 lines)
 
 **Architecture**: IIFE (Immediately Invoked Function Expression) for encapsulation
 
@@ -486,12 +492,25 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
    - `STORAGE_KEY`: Namespaced localStorage key
    - `SCHEMA_VER`: Storage schema version (v1)
 
-2. **Storage Helpers** (lines 12-46)
+2. **Color Settings Injection** (lines 11-56)
+   - Reads CSS custom properties from data attributes
+   - Injects :root CSS variables dynamically
+   - Supports 13 different color customization points
+
+3. **Toast Notification System** (lines 57-145)
+   - Configurable enable/disable and position (6 options)
+   - Toast container with auto-positioning
+   - Success/error/info toast types with icons
+   - Two-stage animation: slide-in + fade-out
+   - Auto-dismiss after 3 seconds
+   - Manual close button support
+
+4. **Storage Helpers** (lines 147-181)
    - `storageGet()`: Retrieves wishlist state from localStorage/sessionStorage
-   - `storageSet()`: Persists state safely (handles private mode)
+   - `storageSet()`: Persists state safely (handles private browsing mode)
    - `freshState()`: Creates empty wishlist object
 
-3. **Product Data Model** (lines 48-69)
+5. **Product Data Model** (lines 183-204)
    ```javascript
    {
      id: "123456789",           // Shopify product ID
@@ -507,11 +526,11 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
    }
    ```
 
-4. **AJAX Product Fetching** (lines 71-76)
+6. **AJAX Product Fetching** (lines 206-211)
    - `fetchProduct(handle)`: Fetches from `/products/{handle}.js`
    - Returns normalized product object
 
-5. **Public API** (lines 78-128)
+7. **Public API** (lines 213-263)
    ```javascript
    Wishlist.add(handle)           // Add to wishlist
    Wishlist.remove(id)            // Remove by product ID
@@ -525,26 +544,27 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
    Wishlist.setLayout(pref)       // Set layout (grid/list)
    ```
 
-6. **Multi-tab Sync** (lines 130-140)
+8. **Multi-tab Sync** (lines 265-275)
    - Listens to storage events
-   - Syncs state across tabs with 100ms debounce
+   - Syncs state across browser tabs with 100ms debounce
 
-7. **Heart Button UI** (lines 198-400)
-   - SVG icons (outline and filled)
+9. **Heart Button UI** (lines 333-535)
+   - SVG icons (outline and filled states)
    - Button creation and state syncing
    - Extracts product handle from card links
    - Attach to DOM via MutationObserver
+   - Supports infinite scroll scenarios
 
-8. **Click Delegation** (lines 402-430)
-   - Handles heart button clicks
-   - Prevents double-click with `_clickBusy` flag
-   - Updates all buttons with same handle
+10. **Click Delegation** (lines 537-565)
+    - Handles heart button clicks with event delegation
+    - Prevents double-click with `_clickBusy` flag
+    - Updates all buttons with same handle across page
 
-9. **Sort & Filter** (lines 445-475)
-   - Sorts by: newest, oldest, price asc/desc, title asc/desc
-   - Filters by: all, in_stock, out_stock
+11. **Sort & Filter** (lines 580-610)
+    - Sorts by: newest, oldest, price asc/desc, title asc/desc
+    - Filters by: all, in_stock, out_stock
 
-10. **Popup Modal** (lines 477-590)
+12. **Popup Modal/Drawer** (lines 612-725)
     - Header with close button
     - Toolbar with sort, filter, layout buttons
     - Item cards with image, title, price, stock badge
@@ -553,8 +573,8 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
     - Keyboard (Esc) and overlay close handlers
     - Focus management for accessibility
 
-11. **Boot Function** (lines 608-620)
-    - Creates badge trigger button with count
+13. **Boot Function** (lines 743-760)
+    - Creates floating trigger button with count badge
     - Creates popup modal
     - Sets up MutationObserver for infinite scroll
     - Initializes on DOM ready
@@ -565,14 +585,25 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
 - `_filterBy`: Current filter
 - `_popupOpen`: Modal visibility state
 - `_lastFocus`: Focus restoration on modal close
+- `_clickBusy`: Double-click prevention flag
+- `_toastEnabled`: Toast notification toggle
+- `_toastPosition`: Toast position setting
 
 **Custom Events Emitted**:
-- `wishlist:add` - Item added
-- `wishlist:remove` - Item removed
+- `wishlist:add` - Item added (with product data)
+- `wishlist:remove` - Item removed (with product ID)
 - `wishlist:sync` - Multi-tab sync detected
 - `wishlist:clear` - All items cleared
 
-### extensions/wishlist-embed/assets/wishlist.css (partial)
+**Toast System Features**:
+- 6 position options: top/bottom × left/right/center
+- 3 types: success (checkmark), error (X), info (circle)
+- Two-stage animation: slide-in-fade + fade-out
+- Auto-dismiss after 3000ms
+- Manual close button
+- Stacked toast support
+
+### extensions/wishlist-embed/assets/wishlist.css (676 lines)
 
 ```css
 /* ── Wishlist button ───────────────────────────────────────────────────── */
@@ -592,52 +623,36 @@ uid = "f436bba8-5b63-b9a6-b6b6-f513abcd8420982ff715"
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 0, 0, 0.15);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--wl-product-card-button-color);
   backdrop-filter: blur(4px);
   cursor: pointer;
 
-  color: #111;
+  color: var(--wl-product-card-button-text-color);
   transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
-
-.wl-btn svg {
-  width: 18px;
-  height: 18px;
-  pointer-events: none;
-  display: block;
-}
-
-/* Hover */
-.wl-btn:hover {
-  transform: scale(1.1);
-  background: #fff;
-}
-
-/* Active / in wishlist */
-.wl-btn--active {
-  color: #e53e3e;
-  border-color: #e53e3e;
-  background: #fff0f0;
-}
-
-.wl-btn--active:hover {
-  background: #ffe0e0;
-}
-
-/* Loading state */
-/* (continues with popup, modal, cards, badges, etc.) */
 ```
 
 **Key CSS Classes**:
-- `.wl-btn`: Heart button on product cards
-- `.wl-btn--active`: Button state when in wishlist
-- `.wl-trigger`: Badge button showing count
-- `.wl-count`: Count badge
+- `.wl-btn`: Heart/bookmark button on product cards
+- `.wl-btn--active`: Button state when item is in wishlist
+- `.wl-btn--loading`: Disabled state during async operations
+- `.wl-trigger`: Floating button showing wishlist count
+- `.wl-count`: Count badge on trigger button
 - `.wl-popup`: Modal wrapper
 - `.wl-overlay`: Modal backdrop
-- `.wl-drawer`: Modal container
+- `.wl-drawer`: Modal container with max-width/height
 - `.wl-card`: Product card in modal
 - `.wl-grid--grid` / `.wl-grid--list`: Layout modes
+- `.wl-toast-container`: Toast notification container
+- `.wl-toast--success/error/info`: Toast type styles
+
+**CSS Custom Properties** (dynamically injected):
+- `--wl-button-color`, `--wl-button-hover-color`, `--wl-button-text-color`
+- `--wl-drawer-button-color`, `--wl-drawer-button-text-color`
+- `--wl-drawer-toolbar-color`, `--wl-drawer-toolbar-text-color`
+- `--wl-floating-button-color`, `--wl-floating-button-text-color`, `--wl-floating-button-hover-color`
+- `--wl-product-card-button-color`, `--wl-product-card-button-text-color`
+- `--wl-product-card-button-active-color`, `--wl-product-card-button-active-text-color`
 
 ### extensions/wishlist-embed/locales/en.default.json
 
@@ -739,13 +754,14 @@ model Session {
 | Package | Version | Purpose |
 |---------|---------|---------|
 | `@shopify/api-codegen-preset` | ^1.2.0 | GraphQL code generation |
-| `@shopify/polaris-types` | 1.0.1 | Polaris design system types |
-| `@types/*` | Latest | TypeScript types |
-| `@typescript-eslint/*` | ^6.21.0 | TypeScript linting |
+| `@shopify/polaris-types` | REMOVED | Polaris design system types (no longer needed - JS only) |
+| `@typescript-eslint/*` | REMOVED | TypeScript linting (removed) |
+| `@types/*` | Partial | Only eslint/node/react types kept for editor support |
 | `eslint` | ^8.57.1 | Code linting |
 | `prettier` | ^3.6.2 | Code formatting |
-| `typescript` | ^5.9.3 | TypeScript compiler |
 | `vite` | ^6.3.6 | Build tool |
+
+**Note**: TypeScript (`typescript` package) and all TypeScript ESLint tooling have been completely removed. The project uses JavaScript (.js/.jsx) exclusively.
 
 ---
 
@@ -769,8 +785,36 @@ npm run shopify          # Shopify CLI wrapper
 npm run prisma           # Prisma CLI wrapper
 npm run graphql-codegen  # Generate GraphQL types
 npm run vite             # Vite CLI wrapper
-npm run typecheck        # Type checking
 ```
+
+### Environment Variables Required
+
+- `SHOPIFY_API_KEY`: Shopify app API key
+- `SHOPIFY_API_SECRET`: Shopify app API secret
+- `SHOPIFY_APP_URL`: App URL (for development)
+- `SCOPES`: Comma-separated list of OAuth scopes
+- `SHOP_CUSTOM_DOMAIN`: Optional custom shop domain
+
+### Docker Deployment
+
+```dockerfile
+FROM node:20-alpine
+RUN apk add --no-cache openssl
+EXPOSE 3000
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json package-lock.json* ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY . .
+RUN npm run build
+CMD ["npm", "run", "docker-start"]
+```
+
+**Production Considerations**:
+- SQLite works for single-instance deployments
+- For production, consider PostgreSQL/MySQL/PlanetScale
+- Set `NODE_ENV=production` in deployment
+- Configure persistent database storage
 
 ---
 
@@ -792,39 +836,160 @@ npm run typecheck        # Type checking
 
 ## 📊 Project Statistics
 
-- **Total Files**: 50+ (including node_modules)
-- **Core App Files**: ~15
-- **Extension Files**: ~7
-- **Configuration Files**: ~12
-- **Main Wishlist Engine**: 620 lines (wishlist.js)
-- **Languages**: JavaScript, JSX, Liquid, CSS, JSON, TOML, SQL
+- **Total Files**: ~50+ (excluding node_modules)
+- **Core App Files**: 12 route files + 3 server files
+  - `app._index.jsx`: 22 lines
+  - `app.additional.jsx`: 11 lines
+- **Extension Files**: 7 files (wishlist-embed)
+  - `wishlist.js`: 760 lines
+  - `wishlist.css`: 676 lines
+  - `app-embed.liquid`: 201 lines
+- **Configuration Files**: 10 files
+- **Languages**: JavaScript (.js), JSX (.jsx), Liquid (.liquid), CSS (.css), JSON (.json), TOML (.toml), SQL (.sql)
 - **Node.js Requirement**: >=20.19 <22 || >=22.12
+- **TypeScript**: ❌ Not used (JavaScript only)
+- **Database**: SQLite (development), configurable for production
 
 ---
 
 ## 🎓 How to Use This Export
 
-This comprehensive export can be used to:
+This comprehensive export serves as a complete reference for another AI or IDE to understand and work with this project.
 
-1. **Share with AI tools**: Feed this to ChatGPT, Claude, GitHub Copilot, or other AI coding assistants
-2. **Documentation**: Reference guide for project structure and architecture
-3. **Onboarding**: Help new developers understand the codebase
-4. **Backup**: Complete project documentation in a single file
-5. **Code Analysis**: AI-powered code review and improvements
+### For AI Tools & IDEs
 
-### For AI Tool Context
+When sharing this file with an AI coding assistant or new IDE, highlight these key points:
 
-When sharing with an AI tool, mention:
-- This is a Shopify app built with React Router
-- The main feature is a wishlist embed extension for storefronts
-- The wishlist uses client-side storage with multi-tab sync
-- It integrates with Shopify admin for product management
-- It uses Prisma for session storage
-- It requires Node.js 20.19+
+1. **Language**: JavaScript ONLY - NO TypeScript files or tooling
+2. **Framework**: React Router v7 (file-based routing with flatRoutes)
+3. **Shopify Integration**: 
+   - Embedded app using App Bridge React
+   - Polaris Web Components (s- prefixed components)
+   - Theme App Extension for storefront wishlist
+4. **Database**: Prisma ORM with SQLite (Session model only)
+5. **Build System**: Vite with React Router plugin
+6. **Main Feature**: Wishlist functionality via theme extension
+   - Client-side localStorage with multi-tab sync
+   - Customizable colors and toast notifications
+   - Product card buttons + floating wishlist drawer
+7. **Authentication**: Shopify OAuth with Prisma session storage
+8. **Admin UI**: Clean placeholders ready for custom settings
+
+### Development Workflow
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Setup database (first time)
+npm run setup
+
+# 3. Start development server
+npm run dev
+
+# 4. Deploy changes
+npm run deploy
+```
+
+### Important Architecture Notes
+
+1. **Server-Client Separation**:
+   - Files ending in `.server.js` run only on the server
+   - Route files export `loader` (GET) and `action` (POST)
+   - Client components use React hooks (useState, useEffect, useFetcher)
+
+2. **Shopify Authentication**:
+   - Use `authenticate.admin(request)` in loaders/actions
+   - Use `authenticate.webhook(request)` for webhook handlers
+   - Session stored in Prisma database
+
+3. **Theme Extension**:
+   - Lives in `extensions/wishlist-embed/`
+   - Injected into storefront via app-embed.liquid block
+   - All JS/CSS isolated in IIFE to avoid conflicts
+   - Uses CSS custom properties for theming
+
+4. **GraphQL Operations** (for future use):
+   - Admin API queries use `admin.graphql()`
+   - API version: October25 (2025-10)
+   - Currently not used in admin routes (clean placeholders)
+
+### Common Patterns
+
+**Adding a new route**:
+```javascript
+// app/routes/app.new-page.jsx
+export const loader = async ({ request }) => {
+  const { admin } = await authenticate.admin(request);
+  // Query data
+  return { data };
+};
+
+export default function NewPage() {
+  const { data } = useLoaderData();
+  return <s-page heading="New Page">...</s-page>;
+}
+```
+
+**Using the Wishlist API (in theme extension)**:
+```javascript
+Wishlist.add('product-handle');
+Wishlist.remove('123456');
+const items = Wishlist.getAll();
+Wishlist.count(); // Returns number of items
+```
+
+### Known Limitations & Gotchas
+
+1. **No TypeScript**: Project deliberately uses JavaScript only
+2. **SQLite in Dev**: Switch to PostgreSQL/MySQL for production
+3. **Webhook Testing**: CLI webhooks use non-existent shop (admin will be undefined)
+4. **Embedded App Navigation**: Use `<s-link>` not `<a>` tags
+5. **iFrame Session**: Must use Shopify redirect utilities, not window.location
+6. **Prisma on Windows ARM**: May need `PRISMA_CLIENT_ENGINE_TYPE=binary`
 
 ---
 
-**Generated:** April 30, 2026  
+**Generated:** February 6, 2026  
 **Status:** Production-ready  
-**License:** See project repository
+**License:** See project repository  
+**Author:** Dell
+
+---
+
+## 🔑 Quick Reference for AI/IDE
+
+### File Naming Conventions
+- `*.server.js` - Server-only code (not bundled to client)
+- `route.jsx` - React Router route component
+- `app-embed.liquid` - Theme extension block
+- `*.css` - Scoped styles (no CSS modules needed)
+
+### Import Patterns
+```javascript
+// From shopify.server.js (use relative paths, no .js extension)
+import { authenticate } from "../shopify.server";
+
+// From db.server.js
+import prisma from "../db.server";
+
+// React Router hooks
+import { useLoaderData, useFetcher, useNavigate } from "react-router";
+
+// Shopify App Bridge
+import { useAppBridge } from "@shopify/app-bridge-react";
+```
+
+### Key APIs to Know
+- `Wishlist.getAll()` - NOT `Wishlist.items()`
+- `authenticate.admin(request)` - NOT `shopify.authenticate.admin()`
+- `admin.graphql(query, { variables })` - GraphQL execution
+- `fetcher.submit(data, { method: 'POST' })` - Client-side actions
+
+### Shopify Polaris Web Components
+All components use `s-` prefix:
+- `<s-page>`, `<s-button>`, `<s-section>`, `<s-link>`
+- `<s-text-field>`, `<s-heading>`, `<s-paragraph>`
+- `<s-app-nav>`, `<s-stack>`, `<s-box>`, `<s-text>`
+- `<s-unordered-list>`, `<s-list-item>`
 
