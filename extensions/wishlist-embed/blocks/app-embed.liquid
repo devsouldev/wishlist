@@ -22,12 +22,12 @@
   data-toast-position="{{ block.settings.toast_position }}"
 ></div>
 
+<script src="{{ 'wishlist.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
   "name": "Wishlist",
   "target": "body",
-  "javascript": "wishlist.js",
   "stylesheet": "wishlist.css",
   "settings": [
     {
