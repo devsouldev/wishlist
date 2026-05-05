@@ -37,10 +37,8 @@ if (host === "localhost") {
 
 export default defineConfig({
   server: {
-    allowedHosts: [host],
-    cors: {
-      preflightContinue: true,
-    },
+    allowedHosts: [host, '.trycloudflare.com'],
+    cors: true, // Enable CORS for all origins (development only)
     port: Number(process.env.PORT || 3000),
     hmr: hmrConfig,
     fs: {

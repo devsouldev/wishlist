@@ -246,6 +246,12 @@
       save();
       emit('add', { product });
       showToast(`"${product.title}" added to wishlist`, 'success');
+      
+      // Trigger sync if available
+      if (window.WishlistSync) {
+        window.WishlistSync.triggerSync();
+      }
+      
       return product;
     },
 
@@ -256,6 +262,11 @@
       save();
       emit('remove', { product });
       showToast(`"${product.title}" removed from wishlist`, 'info');
+      
+      // Trigger sync if available
+      if (window.WishlistSync) {
+        window.WishlistSync.triggerSync();
+      }
     },
 
     async toggle(handle) {
@@ -289,6 +300,11 @@
       _state.items = [];
       save();
       emit('clear', {});
+      
+      // Trigger sync if available
+      if (window.WishlistSync) {
+        window.WishlistSync.triggerSync();
+      }
     },
 
     getLayout() {
@@ -756,5 +772,8 @@
   } else {
     boot();
   }
+
+  // Export Wishlist to global scope for sync engine
+  window.WishlistApp = Wishlist;
 
 })();

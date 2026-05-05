@@ -22,12 +22,14 @@
   data-toast-position="{{ block.settings.toast_position }}"
 ></div>
 
+{% comment %} Load sync engine after main wishlist script {% endcomment %}
+<script src="{{ 'wishlist.js' | asset_url }}" defer></script>
+<script src="{{ 'wishlist-sync.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
   "name": "Wishlist",
   "target": "body",
-  "javascript": "wishlist.js",
   "stylesheet": "wishlist.css",
   "settings": [
     {
