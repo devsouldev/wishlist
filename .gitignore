@@ -10,18 +10,13 @@ yarn.lock
 
 # OS & IDE files
 .DS_Store
-.cursor
-.vscode
+.vscode/
 .idea
 *.swp
 *.swo
 *~
 .prettier*
 .eslint*
-
-# AI & Tool configurations (keep local only)
-.gemini
-.qoder
 
 # Build & Cache directories
 .cache/
