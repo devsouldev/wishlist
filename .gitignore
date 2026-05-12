@@ -1,22 +1,40 @@
-node_modules
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
 
-# macOS
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS & IDE files
 .DS_Store
+.cursor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.prettier*
+.eslint*
 
-/.cache
+# AI & Tool configurations (keep local only)
+.gemini
+.qoder
+
+# Build & Cache directories
+.cache/
 /build
 /app/build
 /public/build/
 /public/_dev
 /app/public/build
+
+# Database files
 /prisma/dev.sqlite
 /prisma/dev.sqlite-journal
 database.sqlite
-
-.env
-.env.*
-
-
 
 
 
